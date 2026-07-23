@@ -1,0 +1,299 @@
+options:
+  parameters:
+    author: Operation Basaltwindow
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Basaltwindow - QAM Transmitter (bench loopback / range)
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: qam_tx_range
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Basaltwindow - QAM Transmitter (bench loopback / range)
+    window_size: (1280, 1024)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: TX sample rate (Hz)
+    value: '2000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 200
+    - 8
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '4'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 320
+    - 8
+    rotation: 0
+    state: enabled
+- name: eb
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.35'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 400
+    - 8
+    rotation: 0
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: TX center frequency (Hz) - pick a clear range channel
+    value: 915e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 480
+    - 8
+    rotation: 0
+    state: enabled
+- name: tx_gain
+  id: variable
+  parameters:
+    comment: TX gain (dB) - START LOW; range/loopback only
+    value: '20'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 620
+    - 8
+    rotation: 0
+    state: enabled
+- name: qam
+  id: variable_constellation_rect
+  parameters:
+    comment: 'QPSK by default. 16-QAM: see lab guide sec. 6.'
+    const_points: '[-1-1j, -1+1j, 1+1j, 1-1j]'
+    sym_map: '[0, 1, 3, 2]'
+    rot_sym: '4'
+    real_sect: '2'
+    imag_sect: '2'
+    w_real_sect: '1'
+    w_imag_sect: '1'
+    precision: '8'
+    soft_dec_lut: None
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 760
+    - 8
+    rotation: 0
+    state: enabled
+- name: src
+  id: blocks_vector_source_x
+  parameters:
+    type: byte
+    vector: list(range(256))
+    repeat: 'True'
+    tags: '[]'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 220
+    rotation: 0
+    state: enabled
+- name: mod
+  id: digital_constellation_modulator
+  parameters:
+    constellation: qam
+    differential: 'True'
+    samples_per_symbol: sps
+    excess_bw: eb
+    verbose: 'False'
+    log: 'False'
+    truncate: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 240
+    - 210
+    rotation: 0
+    state: enabled
+- name: amp
+  id: blocks_multiply_const_vxx
+  parameters:
+    type: complex
+    const: '0.6'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 470
+    - 230
+    rotation: 0
+    state: enabled
+- name: throttle
+  id: blocks_throttle
+  parameters:
+    type: complex
+    samples_per_second: samp_rate
+    vlen: '1'
+    ignoretag: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 660
+    - 230
+    rotation: 0
+    state: enabled
+- name: iq_file
+  id: blocks_file_sink
+  parameters:
+    type: complex
+    file: '"tx_iq_cf32.bin"'
+    vlen: '1'
+    unbuffered: 'False'
+    append: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 900
+    - 150
+    rotation: 0
+    state: enabled
+- name: tx_spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    type: complex
+    name: '"TX spectrum"'
+    fftsize: '1024'
+    bw: samp_rate
+    fc: freq
+    nconnections: '1'
+    grid: 'True'
+    autoscale: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 900
+    - 300
+    rotation: 0
+    state: enabled
+- name: hackrf_sink
+  id: soapy_hackrf_sink
+  parameters:
+    type: fc32
+    dev_args: '""'
+    samp_rate: samp_rate
+    bandwidth: '0'
+    center_freq: freq
+    amp_gain: '0'
+    vga_gain: tx_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 900
+    - 440
+    rotation: 0
+    state: disabled
+- name: antsdr_sink
+  id: iio_fmcomms2_sink
+  parameters:
+    type: fc32
+    uri: '"ip:192.168.1.10"'
+    frequency: int(freq)
+    samplerate: int(samp_rate)
+    bandwidth: int(samp_rate)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 900
+    - 560
+    rotation: 0
+    state: disabled
+connections:
+- - src
+  - '0'
+  - mod
+  - '0'
+- - mod
+  - '0'
+  - amp
+  - '0'
+- - amp
+  - '0'
+  - throttle
+  - '0'
+- - throttle
+  - '0'
+  - iq_file
+  - '0'
+- - throttle
+  - '0'
+  - tx_spectrum
+  - '0'
+- - throttle
+  - '0'
+  - hackrf_sink
+  - '0'
+- - throttle
+  - '0'
+  - antsdr_sink
+  - '0'
+metadata:
+  file_format: 1

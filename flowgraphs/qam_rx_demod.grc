@@ -1,0 +1,489 @@
+options:
+  parameters:
+    author: Operation Basaltwindow
+    catch_exceptions: 'True'
+    category: '[GRC Hier Blocks]'
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Basaltwindow - QAM Receiver / Demodulator (file or live SDR)
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: qam_rx_demod
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Basaltwindow - QAM Receiver / Demodulator (file or live SDR)
+    window_size: (1280, 1024)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 8
+    - 8
+    rotation: 0
+    state: enabled
+blocks:
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: RX sample rate (Hz) - match TX
+    value: '2000000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 200
+    - 8
+    rotation: 0
+    state: enabled
+- name: sps
+  id: variable
+  parameters:
+    comment: ''
+    value: '4'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 320
+    - 8
+    rotation: 0
+    state: enabled
+- name: eb
+  id: variable
+  parameters:
+    comment: ''
+    value: '0.35'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 400
+    - 8
+    rotation: 0
+    state: enabled
+- name: freq
+  id: variable
+  parameters:
+    comment: RX center frequency (Hz) - match TX
+    value: 915e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 480
+    - 8
+    rotation: 0
+    state: enabled
+- name: rx_gain
+  id: variable
+  parameters:
+    comment: RX gain (dB)
+    value: '30'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 620
+    - 8
+    rotation: 0
+    state: enabled
+- name: qam
+  id: variable_constellation_rect
+  parameters:
+    comment: 'QPSK by default. 16-QAM: see lab guide sec. 6.'
+    const_points: '[-1-1j, -1+1j, 1+1j, 1-1j]'
+    sym_map: '[0, 1, 3, 2]'
+    rot_sym: '4'
+    real_sect: '2'
+    imag_sect: '2'
+    w_real_sect: '1'
+    w_imag_sect: '1'
+    precision: '8'
+    soft_dec_lut: None
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 760
+    - 8
+    rotation: 0
+    state: enabled
+- name: eq_alg
+  id: variable_adaptive_algorithm
+  parameters:
+    comment: 'Blind equalizer: CMA (no training needed).'
+    type: cma
+    cons: qam
+    step_size: '0.0001'
+    modulus: '2'
+    ffactor: '0.99'
+    delta: '10.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 920
+    - 8
+    rotation: 0
+    state: enabled
+- name: iq_file_src
+  id: blocks_file_source
+  parameters:
+    file: '"tx_iq_cf32.bin"'
+    type: complex
+    repeat: 'True'
+    vlen: '1'
+    begin_tag: pmt.PMT_NIL
+    offset: '0'
+    length: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 360
+    rotation: 0
+    state: enabled
+- name: throttle
+  id: blocks_throttle
+  parameters:
+    type: complex
+    samples_per_second: samp_rate
+    vlen: '1'
+    ignoretag: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 240
+    - 380
+    rotation: 0
+    state: enabled
+- name: rtlsdr_src
+  id: soapy_rtlsdr_source
+  parameters:
+    type: fc32
+    dev_args: '""'
+    samp_rate: samp_rate
+    center_freq: freq
+    gain: rx_gain
+    agc: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 480
+    rotation: 0
+    state: disabled
+- name: hackrf_src
+  id: soapy_hackrf_source
+  parameters:
+    type: fc32
+    dev_args: '""'
+    samp_rate: samp_rate
+    bandwidth: '0'
+    center_freq: freq
+    amp_gain: '0'
+    lna_gain: '16'
+    vga_gain: '16'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 590
+    rotation: 0
+    state: disabled
+- name: pluto_src
+  id: soapy_plutosdr_source
+  parameters:
+    type: fc32
+    dev_args: '"uri=ip:192.168.1.10"'
+    samp_rate: samp_rate
+    center_freq: freq
+    gain: rx_gain
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 40
+    - 700
+    rotation: 0
+    state: disabled
+- name: rx_spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    type: complex
+    name: '"RX spectrum (find the QAM haystack)"'
+    fftsize: '1024'
+    bw: samp_rate
+    fc: freq
+    nconnections: '1'
+    grid: 'True'
+    autoscale: 'True'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 470
+    - 200
+    rotation: 0
+    state: enabled
+- name: agc
+  id: analog_agc2_xx
+  parameters:
+    type: complex
+    attack_rate: '0.1'
+    decay_rate: '0.005'
+    reference: '1.0'
+    gain: '1.0'
+    max_gain: '4000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 470
+    - 400
+    rotation: 0
+    state: enabled
+- name: fll
+  id: digital_fll_band_edge_cc
+  parameters:
+    type: cc
+    samps_per_sym: sps
+    rolloff: eb
+    filter_size: '45'
+    w: '0.02'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 670
+    - 400
+    rotation: 0
+    state: enabled
+- name: clock_sync
+  id: digital_pfb_clock_sync_xxx
+  parameters:
+    type: ccf
+    sps: sps
+    loop_bw: 6.28/100.0
+    taps: firdes.root_raised_cosine(32, 32, 1.0/float(sps), eb, int(11*sps*32))
+    filter_size: '32'
+    init_phase: '16'
+    max_dev: '1.5'
+    osps: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 870
+    - 400
+    rotation: 0
+    state: enabled
+- name: eq
+  id: digital_linear_equalizer
+  parameters:
+    num_taps: '15'
+    sps: '1'
+    alg: eq_alg
+    adapt_after_training: 'True'
+    training_sequence: '[]'
+    training_start_tag: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1070
+    - 400
+    rotation: 0
+    state: enabled
+- name: costas
+  id: digital_costas_loop_cc
+  parameters:
+    w: 6.28/100.0
+    order: '4'
+    use_snr: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1270
+    - 400
+    rotation: 0
+    state: enabled
+- name: const_after
+  id: qtgui_const_sink_x
+  parameters:
+    type: complex
+    name: '"Recovered QAM constellation"'
+    autoscale: 'False'
+    nconnections: '1'
+    grid: 'True'
+    ymin: '-2'
+    ymax: '2'
+    xmin: '-2'
+    xmax: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1470
+    - 300
+    rotation: 0
+    state: enabled
+- name: decoder
+  id: digital_constellation_decoder_cb
+  parameters:
+    constellation: qam
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1470
+    - 440
+    rotation: 0
+    state: enabled
+- name: diff
+  id: digital_diff_decoder_bb
+  parameters:
+    modulus: qam.arity()
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1470
+    - 560
+    rotation: 0
+    state: enabled
+- name: unpack
+  id: blocks_repack_bits_bb
+  parameters:
+    k: qam.bits_per_symbol()
+    l: '8'
+    len_tag_key: '""'
+    align_output: 'False'
+    endianness: gr.GR_MSB_FIRST
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1470
+    - 680
+    rotation: 0
+    state: enabled
+- name: sink
+  id: blocks_file_sink
+  parameters:
+    type: byte
+    file: '"rx_payload.bin"'
+    vlen: '1'
+    unbuffered: 'False'
+    append: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate:
+    - 1470
+    - 800
+    rotation: 0
+    state: enabled
+connections:
+- - throttle
+  - '0'
+  - agc
+  - '0'
+- - throttle
+  - '0'
+  - rx_spectrum
+  - '0'
+- - rtlsdr_src
+  - '0'
+  - agc
+  - '0'
+- - hackrf_src
+  - '0'
+  - agc
+  - '0'
+- - pluto_src
+  - '0'
+  - agc
+  - '0'
+- - agc
+  - '0'
+  - fll
+  - '0'
+- - fll
+  - '0'
+  - clock_sync
+  - '0'
+- - clock_sync
+  - '0'
+  - eq
+  - '0'
+- - eq
+  - '0'
+  - costas
+  - '0'
+- - iq_file_src
+  - '0'
+  - throttle
+  - '0'
+- - costas
+  - '0'
+  - const_after
+  - '0'
+- - costas
+  - '0'
+  - decoder
+  - '0'
+- - decoder
+  - '0'
+  - diff
+  - '0'
+- - diff
+  - '0'
+  - unpack
+  - '0'
+- - unpack
+  - '0'
+  - sink
+  - '0'
+metadata:
+  file_format: 1

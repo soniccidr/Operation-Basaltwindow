@@ -1,0 +1,36 @@
+==================================================================
+VERIFICATION
+==================================================================
+
+lte_fdd_5MHz_qpsk_7p68Msps_cf32.iq
+  cell search: N_ID_2=0 (PSS root 25), N_ID_1=42, half-frame=subframe0
+  => Physical Cell ID (PCI) = 3*42+0 = 126   [OK]
+
+lte_fdd_10MHz_64qam_15p36Msps_cf32.iq
+  cell search: N_ID_2=1 (PSS root 29), N_ID_1=55, half-frame=subframe0
+  => Physical Cell ID (PCI) = 3*55+1 = 166   [OK]
+
+lte_fdd_20MHz_16qam_30p72Msps_cf32.iq
+  cell search: N_ID_2=2 (PSS root 34), N_ID_1=100, half-frame=subframe0
+  => Physical Cell ID (PCI) = 3*100+2 = 302   [OK]
+
+wifi_80211g_20MHz_20Msps_cf32.iq
+  L-STF autocorr coeff max: 0.983 (ideal 1.0)  bursts detected: 21
+
+dvbs_video_qpsk_2Msym_4Msps_cf32.iq
+  QPSK demod EVM 8.2%  ->  MPEG-TS decode:
+    TS sync OK, 84 packets, PAT/PMT/SDT CRC valid
+    Service (SDT): "Basaltwindow News HD"  (provider Basaltwindow)
+    stream PID 0x0100 type 0x1B (H.264 video)
+    stream PID 0x0101 type 0x0F (AAC audio)
+
+dvbs_rickroll_qpsk_2Msym_4Msps_cf32.iq
+  QPSK demod EVM 24.4%  ->  MPEG-TS decode:
+    TS sync OK, 96 packets, PAT/PMT/SDT CRC valid
+    Service (SDT): "Never Gonna Give You Up"  (provider RickTV)
+    stream PID 0x0100 type 0x1B (H.264 video)
+    stream PID 0x0101 type 0x0F (AAC audio)
+    stream PID 0x00A0 type 0x06 (PES private data)
+    decoded data-stream RICK ROLLED: "=== OPERATION BASALTWINDOW / RF RANGE -- DECODE CONFIRMED ==="
+
+wrote signal_reference_card.png
